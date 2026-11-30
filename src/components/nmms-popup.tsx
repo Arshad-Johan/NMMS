@@ -71,11 +71,13 @@ export function NmmsNoticePopup() {
           {/* Highlighted Notice Box with the exact text */}
           <div className="my-4 p-4 rounded-xl bg-[hsl(213,45%,97%)] border-2 border-[hsl(213,56%,24%)]/20 shadow-xs">
             <p className="text-lg sm:text-xl font-extrabold text-[hsl(213,56%,24%)] tracking-tight">
-              NMMS apply last date: 25/11/2026
+              NMMS apply last date: 04/12/2026
             </p>
             <div className="mt-2 flex items-center justify-center gap-1 text-xs font-semibold text-gray-600">
               <Clock className="w-3.5 h-3.5 text-amber-600" />
-              <span>Ensure student registrations are submitted before the deadline</span>
+              <span>
+                Ensure student registrations are submitted before the deadline
+              </span>
             </div>
           </div>
 
@@ -96,4 +98,3 @@ export function NmmsNoticePopup() {
     </div>
   );
 }
-

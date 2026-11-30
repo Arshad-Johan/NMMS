@@ -6,7 +6,13 @@ import { toast } from "sonner";
 import { logoutAction } from "@/app/actions/auth";
 import { markMyAttendanceAction } from "@/app/actions/teacher";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
@@ -16,7 +22,7 @@ import {
   TableRow,
   TableHead,
   TableBody,
-  TableCell
+  TableCell,
 } from "@/components/ui/table";
 import {
   GraduationCap,
@@ -36,7 +42,7 @@ import {
   Landmark,
   BookOpen,
   ArrowRight,
-  X
+  X,
 } from "lucide-react";
 
 interface TeacherDashboardClientProps {
@@ -89,7 +95,10 @@ interface TeacherDashboardClientProps {
   }>;
 }
 
-function formatSessionTimeString(startTime?: string | null, endTime?: string | null) {
+function formatSessionTimeString(
+  startTime?: string | null,
+  endTime?: string | null,
+) {
   if (!startTime) return null;
   try {
     const start = new Date(startTime).toLocaleTimeString("en-IN", {
@@ -111,7 +120,11 @@ function formatSessionTimeString(startTime?: string | null, endTime?: string | n
   }
 }
 
-function isSessionExpired(sessionDateStr: string, endTimeStr?: string | null, startTimeStr?: string | null): boolean {
+function isSessionExpired(
+  sessionDateStr: string,
+  endTimeStr?: string | null,
+  startTimeStr?: string | null,
+): boolean {
   if (!sessionDateStr) return false;
   try {
     const sDate = new Date(sessionDateStr);
@@ -133,7 +146,15 @@ function isSessionExpired(sessionDateStr: string, endTimeStr?: string | null, st
       endMinutes = stDate.getUTCMinutes();
     }
 
-    const sessionEndTime = new Date(year, month, day, endHours, endMinutes, endSeconds, 999);
+    const sessionEndTime = new Date(
+      year,
+      month,
+      day,
+      endHours,
+      endMinutes,
+      endSeconds,
+      999,
+    );
     const now = new Date();
 
     return now.getTime() > sessionEndTime.getTime();
@@ -149,19 +170,23 @@ export default function TeacherDashboardClient({
   recentAttendance: initialRecentAttendance,
 }: TeacherDashboardClientProps) {
   const router = useRouter();
-  const [assignedSessions, setAssignedSessions] = useState(initialAssignedSessions);
-  const [selectedMeetingType, setSelectedMeetingType] = useState<"NMMS" | "HM">("NMMS");
+  const [assignedSessions, setAssignedSessions] = useState(
+    initialAssignedSessions,
+  );
+  const [selectedMeetingType, setSelectedMeetingType] = useState<"NMMS" | "HM">(
+    "NMMS",
+  );
   const [isMeetingTypeModalOpen, setIsMeetingTypeModalOpen] = useState(true);
   const [isPending, startTransition] = useTransition();
 
   const nmmsOnlineClasses = useMemo(
     () => assignedSessions.filter((s) => s.sessionType !== "HM"),
-    [assignedSessions]
+    [assignedSessions],
   );
 
   const hmSessions = useMemo(
     () => assignedSessions.filter((s) => s.sessionType === "HM"),
-    [assignedSessions]
+    [assignedSessions],
   );
 
   const activeSessionsList = useMemo(() => {
@@ -208,7 +233,9 @@ export default function TeacherDashboardClient({
         id: s.id,
         title: s.title,
         sessionDate: s.sessionDate,
-        markedAt: s.userAttendance?.markedAt ? new Date(s.userAttendance.markedAt).toISOString() : null,
+        markedAt: s.userAttendance?.markedAt
+          ? new Date(s.userAttendance.markedAt).toISOString()
+          : null,
         status: "present",
       });
     } else if (isExpired) {
@@ -229,7 +256,12 @@ export default function TeacherDashboardClient({
       ? Math.round((presentCount / totalEvaluatedSessions) * 100)
       : null;
 
-  function handleJoinAndMark(sessionId: string, generalMeetUrl: string, isExpired: boolean, isPresent?: boolean) {
+  function handleJoinAndMark(
+    sessionId: string,
+    generalMeetUrl: string,
+    isExpired: boolean,
+    isPresent?: boolean,
+  ) {
     if (isExpired) {
       toast.error("This session schedule has ended and is expired.");
       return;
@@ -256,10 +288,13 @@ export default function TeacherDashboardClient({
             s.id === sessionId
               ? {
                   ...s,
-                  userAttendance: { status: "present", markedAt: new Date().toISOString() },
+                  userAttendance: {
+                    status: "present",
+                    markedAt: new Date().toISOString(),
+                  },
                 }
-              : s
-          )
+              : s,
+          ),
         );
         router.refresh();
       }
@@ -307,7 +342,10 @@ export default function TeacherDashboardClient({
                   Which meeting are you attending today?
                 </h3>
                 <p className="text-sm text-gray-600 leading-relaxed">
-                  Please select whether you are attending <strong>NMMS Online Class</strong> or an <strong>HM Meeting</strong>. Upon clicking, only the meeting links scheduled for your school UDISE will be displayed.
+                  Please select whether you are attending{" "}
+                  <strong>NMMS Online Class</strong> or an{" "}
+                  <strong>HM Meeting</strong>. Upon clicking, only the meeting
+                  links scheduled for your school UDISE will be displayed.
                 </p>
               </div>
 
@@ -334,7 +372,8 @@ export default function TeacherDashboardClient({
                         NMMS Online Class
                       </h4>
                       <p className="text-xs text-gray-500 mt-1 leading-relaxed">
-                        NMMS online classes, subject training, and student coaching sessions.
+                        NMMS online classes, subject training, and student
+                        coaching sessions.
                       </p>
                     </div>
                   </div>
@@ -366,7 +405,8 @@ export default function TeacherDashboardClient({
                         HM Meeting
                       </h4>
                       <p className="text-xs text-gray-500 mt-1 leading-relaxed">
-                        Head Master, Head Teacher, and Principal administrative review meetings.
+                        Head Master, Head Teacher, and Principal administrative
+                        review meetings.
                       </p>
                     </div>
                   </div>
@@ -473,17 +513,26 @@ export default function TeacherDashboardClient({
 
             <div className="flex flex-wrap gap-2 pt-2 md:pt-0">
               {teacher.school.categoryType && (
-                <Badge variant="outline" className="bg-[hsl(213,45%,94%)] text-[hsl(213,56%,30%)] border-[hsl(213,45%,85%)] w-fit">
+                <Badge
+                  variant="outline"
+                  className="bg-[hsl(213,45%,94%)] text-[hsl(213,56%,30%)] border-[hsl(213,45%,85%)] w-fit"
+                >
                   {teacher.school.categoryType.replace("_", " ")}
                 </Badge>
               )}
               {teacher.school.schoolType && (
-                <Badge variant="outline" className="bg-purple-50 text-purple-800 border-purple-200 w-fit">
+                <Badge
+                  variant="outline"
+                  className="bg-purple-50 text-purple-800 border-purple-200 w-fit"
+                >
                   {teacher.school.schoolType}
                 </Badge>
               )}
               {teacher.school.block && (
-                <Badge variant="outline" className="bg-gray-50 text-gray-700 w-fit">
+                <Badge
+                  variant="outline"
+                  className="bg-gray-50 text-gray-700 w-fit"
+                >
                   <MapPin className="w-3 h-3 mr-1 text-gray-400" />
                   {teacher.school.block}
                 </Badge>
@@ -568,12 +617,18 @@ export default function TeacherDashboardClient({
                 Training Sessions &amp; Meetings
               </CardTitle>
               <CardDescription className="mt-1">
-                Sessions scheduled for UDISE <strong className="text-gray-800 font-mono">{teacher.schoolUdise}</strong> • {teacher.school.name}
+                Sessions scheduled for UDISE{" "}
+                <strong className="text-gray-800 font-mono">
+                  {teacher.schoolUdise}
+                </strong>{" "}
+                • {teacher.school.name}
               </CardDescription>
             </div>
             <div className="flex items-center gap-2">
               <Badge variant="secondary" className="font-bold">
-                {selectedMeetingType === "HM" ? "HM Meetings" : "NMMS Online Classes"}
+                {selectedMeetingType === "HM"
+                  ? "HM Meetings"
+                  : "NMMS Online Classes"}
               </Badge>
             </div>
           </CardHeader>
@@ -623,7 +678,10 @@ export default function TeacherDashboardClient({
                   <Sparkles className="w-3.5 h-3.5 text-amber-600" />
                   Choose Category
                 </button>
-                <Badge variant="outline" className="text-xs bg-white text-gray-700">
+                <Badge
+                  variant="outline"
+                  className="text-xs bg-white text-gray-700"
+                >
                   UDISE: {teacher.schoolUdise}
                 </Badge>
               </div>
@@ -632,7 +690,13 @@ export default function TeacherDashboardClient({
             {/* Notice banner for the selected meeting */}
             <div className="px-4 py-2.5 bg-blue-50/50 border-b border-blue-100/80 flex items-center justify-between text-xs text-blue-900">
               <span className="font-medium">
-                Showing scheduled <strong>{selectedMeetingType === "HM" ? "HM Meetings (Head Master)" : "NMMS Online Classes"}</strong> for UDISE <strong>{teacher.schoolUdise}</strong>
+                Showing scheduled{" "}
+                <strong>
+                  {selectedMeetingType === "HM"
+                    ? "HM Meetings (Head Master)"
+                    : "NMMS Online Classes"}
+                </strong>{" "}
+                for UDISE <strong>{teacher.schoolUdise}</strong>
               </span>
             </div>
 
@@ -642,18 +706,33 @@ export default function TeacherDashboardClient({
                   <Calendar className="w-6 h-6" />
                 </div>
                 <p className="text-base font-semibold text-gray-900">
-                  No scheduled {selectedMeetingType === "HM" ? "HM Meetings" : "NMMS Online Classes"}
+                  No scheduled{" "}
+                  {selectedMeetingType === "HM"
+                    ? "HM Meetings"
+                    : "NMMS Online Classes"}
                 </p>
                 <p className="text-sm text-gray-500 mt-1 max-w-md mx-auto">
-                  There are currently no {selectedMeetingType === "HM" ? "Head Master meetings" : "NMMS online classes"} scheduled for UDISE {teacher.schoolUdise}.
+                  There are currently no{" "}
+                  {selectedMeetingType === "HM"
+                    ? "Head Master meetings"
+                    : "NMMS online classes"}{" "}
+                  scheduled for UDISE {teacher.schoolUdise}.
                 </p>
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => setSelectedMeetingType(selectedMeetingType === "HM" ? "NMMS" : "HM")}
+                  onClick={() =>
+                    setSelectedMeetingType(
+                      selectedMeetingType === "HM" ? "NMMS" : "HM",
+                    )
+                  }
                   className="mt-4 text-xs font-semibold"
                 >
-                  View {selectedMeetingType === "HM" ? "NMMS Online Classes" : "HM Meetings"} instead
+                  View{" "}
+                  {selectedMeetingType === "HM"
+                    ? "NMMS Online Classes"
+                    : "HM Meetings"}{" "}
+                  instead
                 </Button>
               </div>
             ) : (
@@ -661,9 +740,17 @@ export default function TeacherDashboardClient({
                 {/* ── Mobile: card list, Join button always visible ── */}
                 <div className="divide-y divide-gray-100 md:hidden">
                   {activeSessionsList.map((sessionItem) => {
-                    const isPresent = sessionItem.userAttendance?.status === "present";
-                    const formattedTime = formatSessionTimeString(sessionItem.startTime, sessionItem.endTime);
-                    const expired = isSessionExpired(sessionItem.sessionDate, sessionItem.endTime, sessionItem.startTime);
+                    const isPresent =
+                      sessionItem.userAttendance?.status === "present";
+                    const formattedTime = formatSessionTimeString(
+                      sessionItem.startTime,
+                      sessionItem.endTime,
+                    );
+                    const expired = isSessionExpired(
+                      sessionItem.sessionDate,
+                      sessionItem.endTime,
+                      sessionItem.startTime,
+                    );
 
                     return (
                       <div
@@ -673,28 +760,51 @@ export default function TeacherDashboardClient({
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5 flex-wrap">
-                              <p className="font-semibold text-gray-900 text-sm leading-snug">{sessionItem.title}</p>
+                              <p className="font-semibold text-gray-900 text-sm leading-snug">
+                                {sessionItem.title}
+                              </p>
                               {sessionItem.sessionType === "HM" ? (
-                                <Badge variant="outline" className="bg-indigo-50 text-indigo-700 border-indigo-200 text-[10px] font-bold py-0 h-4">HM Meet</Badge>
+                                <Badge
+                                  variant="outline"
+                                  className="bg-indigo-50 text-indigo-700 border-indigo-200 text-[10px] font-bold py-0 h-4"
+                                >
+                                  HM Meet
+                                </Badge>
                               ) : (
-                                <Badge variant="outline" className="bg-[hsl(213,45%,94%)] text-[hsl(213,56%,30%)] border-[hsl(213,45%,85%)] text-[10px] font-bold py-0 h-4">NMMS Online Class</Badge>
+                                <Badge
+                                  variant="outline"
+                                  className="bg-[hsl(213,45%,94%)] text-[hsl(213,56%,30%)] border-[hsl(213,45%,85%)] text-[10px] font-bold py-0 h-4"
+                                >
+                                  NMMS Online Class
+                                </Badge>
                               )}
                             </div>
                             {sessionItem.description && (
-                              <p className="text-xs text-gray-500 mt-0.5 line-clamp-2">{sessionItem.description}</p>
+                              <p className="text-xs text-gray-500 mt-0.5 line-clamp-2">
+                                {sessionItem.description}
+                              </p>
                             )}
                           </div>
                           <div className="shrink-0">
                             {isPresent ? (
-                              <Badge variant="success" className="gap-1 text-xs">
+                              <Badge
+                                variant="success"
+                                className="gap-1 text-xs"
+                              >
                                 <CheckCircle2 className="w-3 h-3" /> Present
                               </Badge>
                             ) : expired ? (
-                              <Badge variant="destructive" className="gap-1 text-xs">
+                              <Badge
+                                variant="destructive"
+                                className="gap-1 text-xs"
+                              >
                                 <XCircle className="w-3 h-3" /> Absent
                               </Badge>
                             ) : (
-                              <Badge variant="warning" className="gap-1 text-xs">
+                              <Badge
+                                variant="warning"
+                                className="gap-1 text-xs"
+                              >
                                 <Clock className="w-3 h-3" /> Pending
                               </Badge>
                             )}
@@ -704,8 +814,12 @@ export default function TeacherDashboardClient({
                         <div className="flex items-center gap-3 text-xs text-gray-500">
                           <span className="flex items-center gap-1">
                             <Calendar className="w-3.5 h-3.5" />
-                            {new Date(sessionItem.sessionDate).toLocaleDateString("en-IN", {
-                              day: "2-digit", month: "short", year: "numeric",
+                            {new Date(
+                              sessionItem.sessionDate,
+                            ).toLocaleDateString("en-IN", {
+                              day: "2-digit",
+                              month: "short",
+                              year: "numeric",
                             })}
                           </span>
                           {formattedTime && (
@@ -723,7 +837,14 @@ export default function TeacherDashboardClient({
                         ) : isPresent ? (
                           <div className="flex flex-col gap-1.5">
                             <Button
-                              onClick={() => handleJoinAndMark(sessionItem.id, sessionItem.generalMeetUrl, expired, true)}
+                              onClick={() =>
+                                handleJoinAndMark(
+                                  sessionItem.id,
+                                  sessionItem.generalMeetUrl,
+                                  expired,
+                                  true,
+                                )
+                              }
                               variant="outline"
                               className="w-full h-10 gap-2 font-bold text-sm border-emerald-300 text-emerald-800 bg-emerald-50 hover:bg-emerald-100"
                               disabled={isPending}
@@ -732,12 +853,20 @@ export default function TeacherDashboardClient({
                               Rejoin Meeting
                             </Button>
                             <p className="text-[11px] text-emerald-600 font-medium flex items-center gap-1">
-                              <CheckCircle2 className="w-3 h-3" /> Attendance recorded
+                              <CheckCircle2 className="w-3 h-3" /> Attendance
+                              recorded
                             </p>
                           </div>
                         ) : (
                           <Button
-                            onClick={() => handleJoinAndMark(sessionItem.id, sessionItem.generalMeetUrl, expired, false)}
+                            onClick={() =>
+                              handleJoinAndMark(
+                                sessionItem.id,
+                                sessionItem.generalMeetUrl,
+                                expired,
+                                false,
+                              )
+                            }
                             className="w-full h-10 gap-2 font-bold text-sm"
                             disabled={isPending}
                           >
@@ -758,49 +887,85 @@ export default function TeacherDashboardClient({
                         <TableHead>Session Details</TableHead>
                         <TableHead>Schedule</TableHead>
                         <TableHead>Status</TableHead>
-                        <TableHead className="text-right">Join Meeting</TableHead>
+                        <TableHead className="text-right">
+                          Join Meeting
+                        </TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {activeSessionsList.map((sessionItem) => {
-                        const isPresent = sessionItem.userAttendance?.status === "present";
-                        const formattedTime = formatSessionTimeString(sessionItem.startTime, sessionItem.endTime);
-                        const expired = isSessionExpired(sessionItem.sessionDate, sessionItem.endTime, sessionItem.startTime);
+                        const isPresent =
+                          sessionItem.userAttendance?.status === "present";
+                        const formattedTime = formatSessionTimeString(
+                          sessionItem.startTime,
+                          sessionItem.endTime,
+                        );
+                        const expired = isSessionExpired(
+                          sessionItem.sessionDate,
+                          sessionItem.endTime,
+                          sessionItem.startTime,
+                        );
 
                         return (
-                          <TableRow key={sessionItem.id} className={isPresent ? "bg-emerald-50/30" : ""}>
+                          <TableRow
+                            key={sessionItem.id}
+                            className={isPresent ? "bg-emerald-50/30" : ""}
+                          >
                             <TableCell className="max-w-[280px]">
                               <div className="flex items-center gap-2 flex-wrap">
-                                <div className="font-bold text-gray-900">{sessionItem.title}</div>
+                                <div className="font-bold text-gray-900">
+                                  {sessionItem.title}
+                                </div>
                                 {sessionItem.sessionType === "HM" ? (
-                                  <Badge variant="outline" className="bg-indigo-50 text-indigo-700 border-indigo-200 text-[10px] font-bold py-0 h-4">HM Meet</Badge>
+                                  <Badge
+                                    variant="outline"
+                                    className="bg-indigo-50 text-indigo-700 border-indigo-200 text-[10px] font-bold py-0 h-4"
+                                  >
+                                    HM Meet
+                                  </Badge>
                                 ) : (
-                                  <Badge variant="outline" className="bg-[hsl(213,45%,94%)] text-[hsl(213,56%,30%)] border-[hsl(213,45%,85%)] text-[10px] font-bold py-0 h-4">NMMS Online Class</Badge>
+                                  <Badge
+                                    variant="outline"
+                                    className="bg-[hsl(213,45%,94%)] text-[hsl(213,56%,30%)] border-[hsl(213,45%,85%)] text-[10px] font-bold py-0 h-4"
+                                  >
+                                    NMMS Online Class
+                                  </Badge>
                                 )}
                               </div>
                               {sessionItem.description && (
-                                <div className="text-sm text-gray-500 mt-0.5 line-clamp-1">{sessionItem.description}</div>
+                                <div className="text-sm text-gray-500 mt-0.5 line-clamp-1">
+                                  {sessionItem.description}
+                                </div>
                               )}
                             </TableCell>
                             <TableCell>
                               <div className="font-semibold text-gray-900 text-sm">
-                                {new Date(sessionItem.sessionDate).toLocaleDateString("en-IN", {
-                                  day: "2-digit", month: "short", year: "numeric",
+                                {new Date(
+                                  sessionItem.sessionDate,
+                                ).toLocaleDateString("en-IN", {
+                                  day: "2-digit",
+                                  month: "short",
+                                  year: "numeric",
                                 })}
                               </div>
                               {formattedTime && (
                                 <div className="text-xs font-medium text-gray-500 flex items-center gap-1 mt-1">
-                                  <Clock className="w-3.5 h-3.5" /> {formattedTime}
+                                  <Clock className="w-3.5 h-3.5" />{" "}
+                                  {formattedTime}
                                 </div>
                               )}
                             </TableCell>
                             <TableCell>
                               {isPresent ? (
                                 <Badge variant="success" className="gap-1.5">
-                                  <CheckCircle2 className="w-3.5 h-3.5" /> Present
+                                  <CheckCircle2 className="w-3.5 h-3.5" />{" "}
+                                  Present
                                 </Badge>
                               ) : expired ? (
-                                <Badge variant="destructive" className="gap-1.5">
+                                <Badge
+                                  variant="destructive"
+                                  className="gap-1.5"
+                                >
                                   <XCircle className="w-3.5 h-3.5" /> Absent
                                 </Badge>
                               ) : (
@@ -811,12 +976,22 @@ export default function TeacherDashboardClient({
                             </TableCell>
                             <TableCell className="text-right">
                               {expired ? (
-                                <Badge variant="outline" className="text-gray-500 px-3 py-1.5">
+                                <Badge
+                                  variant="outline"
+                                  className="text-gray-500 px-3 py-1.5"
+                                >
                                   Closed
                                 </Badge>
                               ) : isPresent ? (
                                 <Button
-                                  onClick={() => handleJoinAndMark(sessionItem.id, sessionItem.generalMeetUrl, expired, true)}
+                                  onClick={() =>
+                                    handleJoinAndMark(
+                                      sessionItem.id,
+                                      sessionItem.generalMeetUrl,
+                                      expired,
+                                      true,
+                                    )
+                                  }
                                   variant="outline"
                                   className="h-9 gap-2 font-bold shadow-sm text-sm border-emerald-300 text-emerald-800 bg-emerald-50 hover:bg-emerald-100"
                                   disabled={isPending}
@@ -826,7 +1001,14 @@ export default function TeacherDashboardClient({
                                 </Button>
                               ) : (
                                 <Button
-                                  onClick={() => handleJoinAndMark(sessionItem.id, sessionItem.generalMeetUrl, expired, false)}
+                                  onClick={() =>
+                                    handleJoinAndMark(
+                                      sessionItem.id,
+                                      sessionItem.generalMeetUrl,
+                                      expired,
+                                      false,
+                                    )
+                                  }
                                   className="h-9 gap-2 font-bold shadow-sm text-sm"
                                   disabled={isPending}
                                 >
@@ -863,18 +1045,32 @@ export default function TeacherDashboardClient({
                 {/* Mobile history list */}
                 <div className="divide-y divide-gray-100 md:hidden">
                   {combinedHistory.map((a) => (
-                    <div key={a.id} className="px-4 py-3 flex items-center justify-between gap-3">
+                    <div
+                      key={a.id}
+                      className="px-4 py-3 flex items-center justify-between gap-3"
+                    >
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-gray-900 truncate">{a.title}</p>
+                        <p className="text-sm font-semibold text-gray-900 truncate">
+                          {a.title}
+                        </p>
                         <p className="text-xs text-gray-500 mt-0.5">
                           {new Date(a.sessionDate).toLocaleDateString("en-IN", {
-                            day: "2-digit", month: "short", year: "numeric",
+                            day: "2-digit",
+                            month: "short",
+                            year: "numeric",
                           })}
                           {a.markedAt && (
                             <span className="ml-2 font-mono">
-                              · {new Date(a.markedAt).toLocaleTimeString("en-IN", {
-                                hour: "2-digit", minute: "2-digit", hour12: true, timeZone: "Asia/Kolkata",
-                              })}
+                              ·{" "}
+                              {new Date(a.markedAt).toLocaleTimeString(
+                                "en-IN",
+                                {
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                  hour12: true,
+                                  timeZone: "Asia/Kolkata",
+                                },
+                              )}
                             </span>
                           )}
                         </p>
@@ -904,17 +1100,30 @@ export default function TeacherDashboardClient({
                     <TableBody>
                       {combinedHistory.map((a) => (
                         <TableRow key={a.id}>
-                          <TableCell className="font-semibold text-gray-900">{a.title}</TableCell>
+                          <TableCell className="font-semibold text-gray-900">
+                            {a.title}
+                          </TableCell>
                           <TableCell className="font-medium text-gray-700">
-                            {new Date(a.sessionDate).toLocaleDateString("en-IN", {
-                              day: "2-digit", month: "short", year: "numeric",
-                            })}
+                            {new Date(a.sessionDate).toLocaleDateString(
+                              "en-IN",
+                              {
+                                day: "2-digit",
+                                month: "short",
+                                year: "numeric",
+                              },
+                            )}
                           </TableCell>
                           <TableCell className="font-mono text-sm text-gray-600">
                             {a.markedAt
-                              ? new Date(a.markedAt).toLocaleTimeString("en-IN", {
-                                  hour: "2-digit", minute: "2-digit", hour12: true, timeZone: "Asia/Kolkata",
-                                })
+                              ? new Date(a.markedAt).toLocaleTimeString(
+                                  "en-IN",
+                                  {
+                                    hour: "2-digit",
+                                    minute: "2-digit",
+                                    hour12: true,
+                                    timeZone: "Asia/Kolkata",
+                                  },
+                                )
                               : "—"}
                           </TableCell>
                           <TableCell className="text-right">
