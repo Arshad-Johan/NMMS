@@ -5,13 +5,13 @@ import BrteDashboardClient from "@/components/brte/brte-dashboard-client";
 
 export default async function BrteDashboard() {
   const session = await getSession();
-  if (!session || session.role !== "brte") redirect("/login");
+  if (!session || session.role !== "brte") redirect("/brte");
 
   const brte = await prisma.brte.findUnique({
     where: { id: session.id },
   });
 
-  if (!brte) redirect("/login");
+  if (!brte) redirect("/brte");
 
   const block = brte.block;
 

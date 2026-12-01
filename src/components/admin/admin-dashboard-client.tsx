@@ -58,6 +58,8 @@ import {
   GraduationCap,
   CheckCircle2,
   CheckSquare,
+  Copy,
+  Link2,
 } from "lucide-react";
 import { CategoryType } from "@prisma/client";
 
@@ -1055,6 +1057,70 @@ export default function AdminDashboardClient({
                 </CardContent>
               </Card>
             </div>
+
+            {/* Dedicated Meeting Portal URLs */}
+            <Card className="border-gray-200 shadow-xs">
+              <CardHeader className="py-4 px-5 border-b border-gray-100 bg-gray-50/70">
+                <CardTitle className="text-sm font-bold flex items-center gap-2 text-gray-900">
+                  <Link2 className="w-4 h-4 text-[hsl(213,56%,24%)]" />
+                  Dedicated Meeting Portal URLs
+                </CardTitle>
+                <CardDescription className="text-xs">
+                  Share these separate links with each group so attendees only see their respective meetings.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-3 gap-3">
+                {[
+                  {
+                    label: "HM Meetings",
+                    path: "/hm",
+                    desc: "Headmaster & Principal review meetings",
+                    badgeClass: "bg-indigo-50 text-indigo-700 border-indigo-200",
+                  },
+                  {
+                    label: "NMMS Meetings",
+                    path: "/nmms",
+                    desc: "NMMS online classes & coaching",
+                    badgeClass: "bg-[hsl(213,45%,94%)] text-[hsl(213,56%,24%)] border-[hsl(213,45%,85%)]",
+                  },
+                  {
+                    label: "BRTE Meetings",
+                    path: "/brte",
+                    desc: "BRTE training & block sessions",
+                    badgeClass: "bg-purple-50 text-purple-700 border-purple-200",
+                  },
+                ].map((portal) => (
+                  <div
+                    key={portal.path}
+                    className="flex items-center justify-between gap-3 rounded-lg border border-gray-200 bg-white p-3"
+                  >
+                    <div className="min-w-0 space-y-0.5">
+                      <div className="flex items-center gap-2">
+                        <Badge variant="outline" className={`text-[10px] font-bold ${portal.badgeClass}`}>
+                          {portal.label}
+                        </Badge>
+                        <code className="text-xs font-mono font-bold text-gray-800">{portal.path}</code>
+                      </div>
+                      <p className="text-[11px] text-gray-500 truncate">{portal.desc}</p>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-8 px-2.5 text-xs font-semibold shrink-0 gap-1.5"
+                      onClick={() => {
+                        const fullUrl = `${window.location.origin}${portal.path}`;
+                        navigator.clipboard.writeText(fullUrl);
+                        toast.success(`Copied ${portal.label} URL: ${fullUrl}`);
+                      }}
+                    >
+                      <Copy className="w-3.5 h-3.5" />
+                      Copy
+                    </Button>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
 
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-2">
               <h2 className="text-lg font-bold text-gray-900">Recent Sessions Overview</h2>

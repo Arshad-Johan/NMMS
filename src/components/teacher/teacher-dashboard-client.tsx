@@ -93,6 +93,7 @@ interface TeacherDashboardClientProps {
       sessionDate: string;
     };
   }>;
+  fixedMeetingType?: "NMMS" | "HM";
 }
 
 function formatSessionTimeString(
@@ -168,16 +169,21 @@ export default function TeacherDashboardClient({
   stats: initialStats,
   assignedSessions: initialAssignedSessions,
   recentAttendance: initialRecentAttendance,
+  fixedMeetingType,
 }: TeacherDashboardClientProps) {
   const router = useRouter();
   const [assignedSessions, setAssignedSessions] = useState(
     initialAssignedSessions,
   );
   const [selectedMeetingType, setSelectedMeetingType] = useState<"NMMS" | "HM">(
-    "NMMS",
+    fixedMeetingType ?? "NMMS",
   );
-  const [isMeetingTypeModalOpen, setIsMeetingTypeModalOpen] = useState(true);
+  const [isMeetingTypeModalOpen, setIsMeetingTypeModalOpen] = useState(
+    !fixedMeetingType,
+  );
   const [isPending, startTransition] = useTransition();
+
+  const effectiveMeetingType = fixedMeetingType ?? selectedMeetingType;
 
   const nmmsOnlineClasses = useMemo(
     () => assignedSessions.filter((s) => s.sessionType !== "HM"),
@@ -190,9 +196,9 @@ export default function TeacherDashboardClient({
   );
 
   const activeSessionsList = useMemo(() => {
-    if (selectedMeetingType === "HM") return hmSessions;
+    if (effectiveMeetingType === "HM") return hmSessions;
     return nmmsOnlineClasses;
-  }, [selectedMeetingType, hmSessions, nmmsOnlineClasses]);
+  }, [effectiveMeetingType, hmSessions, nmmsOnlineClasses]);
 
   useEffect(() => {
     if (!isMeetingTypeModalOpen) return;
@@ -304,7 +310,7 @@ export default function TeacherDashboardClient({
   return (
     <div className="min-h-screen bg-[hsl(220,14%,96%)] text-gray-900 font-sans flex flex-col">
       {/* ── POPUP MODAL FOR SELECTING MEETING TYPE ON TEACHER SIGN IN ── */}
-      {isMeetingTypeModalOpen && (
+      {!fixedMeetingType && isMeetingTypeModalOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-fade-up"
           role="dialog"
@@ -444,7 +450,11 @@ export default function TeacherDashboardClient({
                 CEO - Madurai
               </span>
               <span className="text-[10px] font-bold text-[hsl(40,80%,50%)] uppercase tracking-wider block truncate">
-                Gmeet Attendance Portal
+                {fixedMeetingType === "HM"
+                  ? "HM Meetings Portal"
+                  : fixedMeetingType === "NMMS"
+                  ? "NMMS Meetings Portal"
+                  : "Gmeet Attendance Portal"}
               </span>
             </div>
           </div>
@@ -486,7 +496,11 @@ export default function TeacherDashboardClient({
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-2">
               <div className="flex items-center gap-2 text-[11px] font-bold text-[hsl(213,56%,24%)] uppercase tracking-wider">
-                CEO - Madurai | Gmeet Attendance Portal
+                {fixedMeetingType === "HM"
+                  ? "CEO - Madurai | HM Meetings Portal"
+                  : fixedMeetingType === "NMMS"
+                  ? "CEO - Madurai | NMMS Meetings Portal"
+                  : "CEO - Madurai | Gmeet Attendance Portal"}
               </div>
               <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">
                 {teacher.name ?? "Teacher"}
@@ -614,7 +628,11 @@ export default function TeacherDashboardClient({
             <div>
               <CardTitle className="flex items-center gap-2">
                 <Video className="w-5 h-5 text-[hsl(213,56%,24%)]" />
-                Training Sessions &amp; Meetings
+                {fixedMeetingType === "HM"
+                  ? "HM Meetings"
+                  : fixedMeetingType === "NMMS"
+                  ? "NMMS Online Classes & Meetings"
+                  : "Training Sessions & Meetings"}
               </CardTitle>
               <CardDescription className="mt-1">
                 Sessions scheduled for UDISE{" "}
@@ -626,7 +644,7 @@ export default function TeacherDashboardClient({
             </div>
             <div className="flex items-center gap-2">
               <Badge variant="secondary" className="font-bold">
-                {selectedMeetingType === "HM"
+                {effectiveMeetingType === "HM"
                   ? "HM Meetings"
                   : "NMMS Online Classes"}
               </Badge>
@@ -634,65 +652,67 @@ export default function TeacherDashboardClient({
           </CardHeader>
 
           <CardContent className="p-0">
-            {/* ── Switcher Layer at top of table ── */}
-            <div className="bg-gray-50/90 border-b border-gray-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-xs font-bold uppercase tracking-wider text-gray-500 mr-1">
-                  Category:
-                </span>
-                <div className="inline-flex rounded-lg p-1 bg-gray-200/80 gap-1">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedMeetingType("NMMS")}
-                    className={`px-3.5 py-1.5 rounded-md text-xs font-bold transition-all flex items-center gap-1.5 ${
-                      selectedMeetingType === "NMMS"
-                        ? "bg-[hsl(213,56%,24%)] text-white shadow-xs"
-                        : "text-gray-600 hover:text-gray-900 hover:bg-white/60"
-                    }`}
-                  >
-                    <BookOpen className="w-3.5 h-3.5" />
-                    NMMS Online Class
-                  </button>
+            {/* ── Switcher Layer at top of table (hidden on dedicated endpoints) ── */}
+            {!fixedMeetingType && (
+              <div className="bg-gray-50/90 border-b border-gray-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-xs font-bold uppercase tracking-wider text-gray-500 mr-1">
+                    Category:
+                  </span>
+                  <div className="inline-flex rounded-lg p-1 bg-gray-200/80 gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedMeetingType("NMMS")}
+                      className={`px-3.5 py-1.5 rounded-md text-xs font-bold transition-all flex items-center gap-1.5 ${
+                        selectedMeetingType === "NMMS"
+                          ? "bg-[hsl(213,56%,24%)] text-white shadow-xs"
+                          : "text-gray-600 hover:text-gray-900 hover:bg-white/60"
+                      }`}
+                    >
+                      <BookOpen className="w-3.5 h-3.5" />
+                      NMMS Online Class
+                    </button>
 
+                    <button
+                      type="button"
+                      onClick={() => setSelectedMeetingType("HM")}
+                      className={`px-3.5 py-1.5 rounded-md text-xs font-bold transition-all flex items-center gap-1.5 ${
+                        selectedMeetingType === "HM"
+                          ? "bg-[hsl(213,56%,24%)] text-white shadow-xs"
+                          : "text-gray-600 hover:text-gray-900 hover:bg-white/60"
+                      }`}
+                    >
+                      <GraduationCap className="w-3.5 h-3.5" />
+                      HM Meeting
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3">
                   <button
                     type="button"
-                    onClick={() => setSelectedMeetingType("HM")}
-                    className={`px-3.5 py-1.5 rounded-md text-xs font-bold transition-all flex items-center gap-1.5 ${
-                      selectedMeetingType === "HM"
-                        ? "bg-[hsl(213,56%,24%)] text-white shadow-xs"
-                        : "text-gray-600 hover:text-gray-900 hover:bg-white/60"
-                    }`}
+                    onClick={() => setIsMeetingTypeModalOpen(true)}
+                    className="text-xs font-semibold text-gray-600 hover:text-gray-900 underline underline-offset-2 transition-colors flex items-center gap-1"
                   >
-                    <GraduationCap className="w-3.5 h-3.5" />
-                    HM Meeting
+                    <Sparkles className="w-3.5 h-3.5 text-amber-600" />
+                    Choose Category
                   </button>
+                  <Badge
+                    variant="outline"
+                    className="text-xs bg-white text-gray-700"
+                  >
+                    UDISE: {teacher.schoolUdise}
+                  </Badge>
                 </div>
               </div>
-
-              <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => setIsMeetingTypeModalOpen(true)}
-                  className="text-xs font-semibold text-gray-600 hover:text-gray-900 underline underline-offset-2 transition-colors flex items-center gap-1"
-                >
-                  <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-                  Choose Category
-                </button>
-                <Badge
-                  variant="outline"
-                  className="text-xs bg-white text-gray-700"
-                >
-                  UDISE: {teacher.schoolUdise}
-                </Badge>
-              </div>
-            </div>
+            )}
 
             {/* Notice banner for the selected meeting */}
             <div className="px-4 py-2.5 bg-blue-50/50 border-b border-blue-100/80 flex items-center justify-between text-xs text-blue-900">
               <span className="font-medium">
                 Showing scheduled{" "}
                 <strong>
-                  {selectedMeetingType === "HM"
+                  {effectiveMeetingType === "HM"
                     ? "HM Meetings (Head Master)"
                     : "NMMS Online Classes"}
                 </strong>{" "}
@@ -707,33 +727,35 @@ export default function TeacherDashboardClient({
                 </div>
                 <p className="text-base font-semibold text-gray-900">
                   No scheduled{" "}
-                  {selectedMeetingType === "HM"
+                  {effectiveMeetingType === "HM"
                     ? "HM Meetings"
                     : "NMMS Online Classes"}
                 </p>
                 <p className="text-sm text-gray-500 mt-1 max-w-md mx-auto">
                   There are currently no{" "}
-                  {selectedMeetingType === "HM"
+                  {effectiveMeetingType === "HM"
                     ? "Head Master meetings"
                     : "NMMS online classes"}{" "}
                   scheduled for UDISE {teacher.schoolUdise}.
                 </p>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() =>
-                    setSelectedMeetingType(
-                      selectedMeetingType === "HM" ? "NMMS" : "HM",
-                    )
-                  }
-                  className="mt-4 text-xs font-semibold"
-                >
-                  View{" "}
-                  {selectedMeetingType === "HM"
-                    ? "NMMS Online Classes"
-                    : "HM Meetings"}{" "}
-                  instead
-                </Button>
+                {!fixedMeetingType && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() =>
+                      setSelectedMeetingType(
+                        selectedMeetingType === "HM" ? "NMMS" : "HM",
+                      )
+                    }
+                    className="mt-4 text-xs font-semibold"
+                  >
+                    View{" "}
+                    {selectedMeetingType === "HM"
+                      ? "NMMS Online Classes"
+                      : "HM Meetings"}{" "}
+                    instead
+                  </Button>
+                )}
               </div>
             ) : (
               <>

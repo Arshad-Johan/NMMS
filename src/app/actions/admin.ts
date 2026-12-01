@@ -262,6 +262,12 @@ export async function createSessionAction(
       },
     });
 
+    revalidatePath("/teacher/dashboard");
+    revalidatePath("/hm/dashboard");
+    revalidatePath("/nmms/dashboard");
+    revalidatePath("/brte/dashboard");
+    revalidatePath("/admin/dashboard");
+
     return {
       success: true,
       createdSession: {
@@ -373,6 +379,9 @@ export async function updateSessionAction(
     });
 
     revalidatePath("/teacher/dashboard");
+    revalidatePath("/hm/dashboard");
+    revalidatePath("/nmms/dashboard");
+    revalidatePath("/brte/dashboard");
     revalidatePath("/admin/dashboard");
 
     return {
@@ -397,6 +406,11 @@ export async function deleteSessionAction(sessionId: string): Promise<{ success?
 
   try {
     await prisma.session.delete({ where: { id: sessionId } });
+    revalidatePath("/teacher/dashboard");
+    revalidatePath("/hm/dashboard");
+    revalidatePath("/nmms/dashboard");
+    revalidatePath("/brte/dashboard");
+    revalidatePath("/admin/dashboard");
     return { success: true };
   } catch (err: any) {
     return { error: err.message ?? "Failed to delete session." };
@@ -1087,6 +1101,9 @@ export async function createBrteSessionAction(
       include: { blockRules: true },
     });
 
+    revalidatePath("/brte/dashboard");
+    revalidatePath("/admin/dashboard");
+
     return {
       success: true,
       createdSession: {
@@ -1191,6 +1208,8 @@ export async function deleteBrteSessionAction(sessionId: string): Promise<{ succ
 
   try {
     await prisma.brteSession.delete({ where: { id: sessionId } });
+    revalidatePath("/brte/dashboard");
+    revalidatePath("/admin/dashboard");
     return { success: true };
   } catch (err: any) {
     return { error: err.message ?? "Failed to delete BRTE session." };
