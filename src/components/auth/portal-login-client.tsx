@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useRef, useTransition, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -29,7 +30,14 @@ import {
 } from "lucide-react";
 
 type LoginMode = "teacher" | "brte" | "admin";
-export type PortalVariant = "all" | "hm" | "nmms" | "brte";
+export type PortalVariant =
+  | "all"
+  | "hm"
+  | "nmms"
+  | "brte"
+  | "hm-admin"
+  | "nmms-admin"
+  | "brte-admin";
 
 const HOS_TYPE_OPTIONS = [
   { value: "Head_Master_Principal", label: "Head Master / Principal" },
@@ -49,7 +57,12 @@ const VARIANT_CONFIG: Record<
     cardTitle: string;
     cardDescription: string;
     teacherRedirect: string;
+    adminRedirect: string;
+    adminButtonLabel: string;
+    backToLoginPath?: string;
+    backToLoginLabel?: string;
     portalBadge?: string;
+    isAdminOnly?: boolean;
   }
 > = {
   all: {
@@ -61,6 +74,8 @@ const VARIANT_CONFIG: Record<
     cardDescription:
       "Enter your 11-digit School UDISE code to continue. Note: Logging in restricts this device to this UDISE code today.",
     teacherRedirect: "/teacher/dashboard",
+    adminRedirect: "/admin/dashboard",
+    adminButtonLabel: "Admin Portal Login",
   },
   hm: {
     heroSubtitle: "HM Meetings Portal",
@@ -71,6 +86,8 @@ const VARIANT_CONFIG: Record<
     cardDescription:
       "Enter your 11-digit School UDISE code to view and join scheduled HM meetings. Note: Logging in restricts this device to this UDISE code today.",
     teacherRedirect: "/hm/dashboard",
+    adminRedirect: "/hm/admin/dashboard",
+    adminButtonLabel: "HM Admin Login",
     portalBadge: "Headmaster Meetings",
   },
   nmms: {
@@ -82,6 +99,8 @@ const VARIANT_CONFIG: Record<
     cardDescription:
       "Enter your 11-digit School UDISE code to view and join scheduled NMMS online classes. Note: Logging in restricts this device to this UDISE code today.",
     teacherRedirect: "/nmms/dashboard",
+    adminRedirect: "/nmms/admin/dashboard",
+    adminButtonLabel: "NMMS Admin Login",
     portalBadge: "NMMS Online Classes",
   },
   brte: {
@@ -93,7 +112,57 @@ const VARIANT_CONFIG: Record<
     cardDescription:
       "Enter your 8-digit BRTE EMIS ID to view and join scheduled BRTE meetings. Note: Logging in restricts this device to this EMIS ID today.",
     teacherRedirect: "/teacher/dashboard",
+    adminRedirect: "/brte/admin/dashboard",
+    adminButtonLabel: "BRTE Admin Login",
     portalBadge: "BRTE Meetings",
+  },
+  "hm-admin": {
+    heroSubtitle: "HM Meetings Admin",
+    heroTitle: "HM Meetings Admin",
+    heroDescription:
+      "Administrative portal for scheduling Headmaster review meetings, managing school records, and exporting HM attendance.",
+    cardTitle: "HM Admin Sign In",
+    cardDescription:
+      "Enter the admin password to manage HM meetings and school attendance.",
+    teacherRedirect: "/hm/dashboard",
+    adminRedirect: "/hm/admin/dashboard",
+    adminButtonLabel: "HM Admin Login",
+    backToLoginPath: "/hm",
+    backToLoginLabel: "← Back to HM Meeting Login",
+    portalBadge: "HM Admin Portal",
+    isAdminOnly: true,
+  },
+  "nmms-admin": {
+    heroSubtitle: "NMMS Meetings Admin",
+    heroTitle: "NMMS Meetings Admin",
+    heroDescription:
+      "Administrative portal for scheduling NMMS online classes, managing teacher sessions, and exporting NMMS attendance.",
+    cardTitle: "NMMS Admin Sign In",
+    cardDescription:
+      "Enter the admin password to manage NMMS online classes and attendance.",
+    teacherRedirect: "/nmms/dashboard",
+    adminRedirect: "/nmms/admin/dashboard",
+    adminButtonLabel: "NMMS Admin Login",
+    backToLoginPath: "/nmms",
+    backToLoginLabel: "← Back to NMMS Meeting Login",
+    portalBadge: "NMMS Admin Portal",
+    isAdminOnly: true,
+  },
+  "brte-admin": {
+    heroSubtitle: "BRTE Meetings Admin",
+    heroTitle: "BRTE Meetings Admin",
+    heroDescription:
+      "Administrative portal for scheduling BRTE block training meetings and exporting BRTE attendance.",
+    cardTitle: "BRTE Admin Sign In",
+    cardDescription:
+      "Enter the admin password to manage BRTE meetings and attendance.",
+    teacherRedirect: "/teacher/dashboard",
+    adminRedirect: "/brte/admin/dashboard",
+    adminButtonLabel: "BRTE Admin Login",
+    backToLoginPath: "/brte",
+    backToLoginLabel: "← Back to BRTE Meeting Login",
+    portalBadge: "BRTE Admin Portal",
+    isAdminOnly: true,
   },
 };
 
@@ -105,10 +174,13 @@ export default function PortalLoginClient({ variant = "all" }: PortalLoginClient
   const router = useRouter();
   const config = VARIANT_CONFIG[variant];
   const isDedicated = variant !== "all";
+  const defaultMode: LoginMode = config.isAdminOnly
+    ? "admin"
+    : variant === "brte"
+    ? "brte"
+    : "teacher";
 
-  const [loginMode, setLoginMode] = useState<LoginMode>(
-    variant === "brte" ? "brte" : "teacher",
-  );
+  const [loginMode, setLoginMode] = useState<LoginMode>(defaultMode);
   const [udise, setUdise] = useState("");
   const [brteEmis, setBrteEmis] = useState("");
   const [adminPassword, setAdminPassword] = useState("");
@@ -285,7 +357,7 @@ export default function PortalLoginClient({ variant = "all" }: PortalLoginClient
         if (res?.error) {
           setError(res.error);
         } else {
-          router.replace("/admin/dashboard");
+          router.replace(config.adminRedirect);
         }
       } catch (err: unknown) {
         console.error("[ADMIN LOGIN ERROR]", err);
@@ -297,7 +369,9 @@ export default function PortalLoginClient({ variant = "all" }: PortalLoginClient
   const cardTitle = needsHosSetup
     ? "HM / Incharge Details"
     : loginMode === "admin"
-    ? "Admin Sign In"
+    ? config.isAdminOnly
+      ? config.cardTitle
+      : config.adminButtonLabel
     : isDedicated
     ? config.cardTitle
     : loginMode === "brte"
@@ -307,7 +381,9 @@ export default function PortalLoginClient({ variant = "all" }: PortalLoginClient
   const cardDescription = needsHosSetup
     ? "First-time login verification. Provide and reconfirm the Headmaster / Incharge name and mobile number to sign in."
     : loginMode === "admin"
-    ? "Enter the admin password to access the administrative dashboard."
+    ? config.isAdminOnly
+      ? config.cardDescription
+      : "Enter the admin password to access the administrative dashboard."
     : isDedicated
     ? config.cardDescription
     : loginMode === "brte"
@@ -425,14 +501,14 @@ export default function PortalLoginClient({ variant = "all" }: PortalLoginClient
                   <Badge
                     variant="outline"
                     className={
-                      variant === "hm"
+                      variant === "hm" || variant === "hm-admin"
                         ? "bg-indigo-50 text-indigo-800 border-indigo-200 font-bold text-[11px]"
-                        : variant === "brte"
+                        : variant === "brte" || variant === "brte-admin"
                         ? "bg-purple-50 text-purple-800 border-purple-200 font-bold text-[11px]"
                         : "bg-[hsl(213,45%,94%)] text-[hsl(213,56%,24%)] border-[hsl(213,45%,85%)] font-bold text-[11px]"
                     }
                   >
-                    {variant === "hm" ? (
+                    {variant === "hm" || variant === "hm-admin" ? (
                       <GraduationCap className="w-3.5 h-3.5 mr-1" />
                     ) : (
                       <BookOpen className="w-3.5 h-3.5 mr-1" />
@@ -837,23 +913,38 @@ export default function PortalLoginClient({ variant = "all" }: PortalLoginClient
                     )}
                   </Button>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setError("");
-                      setLoginMode("teacher");
-                    }}
-                    className="w-full text-center text-xs text-gray-500 hover:text-gray-800 font-semibold pt-1 transition-colors"
-                  >
-                    ← Back to Teacher / BRTE Login
-                  </button>
+                  {config.backToLoginPath ? (
+                    <Link
+                      href={config.backToLoginPath}
+                      className="block w-full text-center text-xs text-gray-500 hover:text-gray-800 font-semibold pt-1 transition-colors"
+                    >
+                      {config.backToLoginLabel}
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setError("");
+                        setLoginMode(variant === "brte" ? "brte" : "teacher");
+                      }}
+                      className="w-full text-center text-xs text-gray-500 hover:text-gray-800 font-semibold pt-1 transition-colors"
+                    >
+                      {variant === "hm"
+                        ? "← Back to HM Meeting Login"
+                        : variant === "nmms"
+                        ? "← Back to NMMS Meeting Login"
+                        : variant === "brte"
+                        ? "← Back to BRTE Meeting Login"
+                        : "← Back to Teacher / BRTE Login"}
+                    </button>
+                  )}
                 </form>
               )}
             </CardContent>
           </Card>
 
-          {/* Discreet Admin Login Button (Only on generic /login when on UDISE/BRTE mode) */}
-          {!isDedicated && loginMode !== "admin" && (
+          {/* Discreet Admin Login Button (When on UDISE/BRTE mode) */}
+          {loginMode !== "admin" && (
             <div className="mt-5 text-center">
               <button
                 type="button"
@@ -864,7 +955,7 @@ export default function PortalLoginClient({ variant = "all" }: PortalLoginClient
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-500 hover:text-gray-800 bg-white hover:bg-white border border-gray-300 px-3 py-1.5 rounded-md shadow-xs transition-all"
               >
                 <ShieldAlert className="w-3.5 h-3.5 text-gray-400" />
-                Admin Portal Login
+                {config.adminButtonLabel}
               </button>
             </div>
           )}

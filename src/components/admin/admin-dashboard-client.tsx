@@ -63,6 +63,8 @@ import {
 } from "lucide-react";
 import { CategoryType } from "@prisma/client";
 
+import type { AdminScope } from "@/lib/admin-dashboard";
+
 type Tab =
   | "overview"
   | "hm-sessions"
@@ -90,6 +92,7 @@ interface AdminDashboardProps {
   initialBrteSessions?: any[];
   initialSchools: any[];
   initialAttendance: any[];
+  scope?: AdminScope;
 }
 
 const ITEMS_PER_PAGE = 15;
@@ -190,9 +193,18 @@ export default function AdminDashboardClient({
   initialBrteSessions = [],
   initialSchools,
   initialAttendance,
+  scope = "all",
 }: AdminDashboardProps) {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<Tab>("overview");
+  const defaultTab: Tab =
+    scope === "hm"
+      ? "hm-sessions"
+      : scope === "nmms"
+      ? "nmms-sessions"
+      : scope === "brte"
+      ? "brte-sessions"
+      : "overview";
+  const [activeTab, setActiveTab] = useState<Tab>(defaultTab);
   const [sessions, setSessions] = useState(initialSessions);
   const [brteSessions, setBrteSessions] = useState(initialBrteSessions);
   const [schools, setSchools] = useState(initialSchools);
@@ -936,7 +948,13 @@ export default function AdminDashboardClient({
                 CEO - Madurai
               </span>
               <span className="text-[10px] font-bold text-[hsl(40,80%,50%)] uppercase tracking-wider block truncate">
-                Gmeet Attendance Portal (Admin)
+                {scope === "hm"
+                  ? "HM Meetings Admin Portal"
+                  : scope === "nmms"
+                  ? "NMMS Meetings Admin Portal"
+                  : scope === "brte"
+                  ? "BRTE Meetings Admin Portal"
+                  : "Gmeet Attendance Portal (Admin)"}
               </span>
             </div>
           </div>
@@ -973,15 +991,17 @@ export default function AdminDashboardClient({
       <div className="bg-white border-b border-gray-200 sticky top-16 z-30 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-1 overflow-x-auto">
           {[
-            { id: "overview", label: "Dashboard", icon: Layers },
-            { id: "hm-sessions", label: "HM Sessions", icon: GraduationCap },
-            { id: "new-hm-session", label: "New HM Session", icon: Plus },
-            { id: "nmms-sessions", label: "NMMS Sessions", icon: Video },
-            { id: "new-nmms-session", label: "New NMMS Session", icon: Plus },
-            { id: "brte-sessions", label: "BRTE Sessions", icon: BookOpen },
-            { id: "new-brte-session", label: "New BRTE Session", icon: Plus },
-            { id: "schools", label: "Schools", icon: SchoolIcon },
-          ].map((tab) => {
+            { id: "overview", label: "Dashboard", icon: Layers, scopes: ["all"] },
+            { id: "hm-sessions", label: "HM Sessions", icon: GraduationCap, scopes: ["all", "hm"] },
+            { id: "new-hm-session", label: "New HM Session", icon: Plus, scopes: ["all", "hm"] },
+            { id: "nmms-sessions", label: "NMMS Sessions", icon: Video, scopes: ["all", "nmms"] },
+            { id: "new-nmms-session", label: "New NMMS Session", icon: Plus, scopes: ["all", "nmms"] },
+            { id: "brte-sessions", label: "BRTE Sessions", icon: BookOpen, scopes: ["all", "brte"] },
+            { id: "new-brte-session", label: "New BRTE Session", icon: Plus, scopes: ["all", "brte"] },
+            { id: "schools", label: "Schools", icon: SchoolIcon, scopes: ["all", "hm", "nmms"] },
+          ]
+            .filter((tab) => tab.scopes.includes(scope))
+            .map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
             return (
@@ -1074,49 +1094,70 @@ export default function AdminDashboardClient({
                   {
                     label: "HM Meetings",
                     path: "/hm",
+                    adminPath: "/hm/admin",
                     desc: "Headmaster & Principal review meetings",
                     badgeClass: "bg-indigo-50 text-indigo-700 border-indigo-200",
                   },
                   {
                     label: "NMMS Meetings",
                     path: "/nmms",
+                    adminPath: "/nmms/admin",
                     desc: "NMMS online classes & coaching",
                     badgeClass: "bg-[hsl(213,45%,94%)] text-[hsl(213,56%,24%)] border-[hsl(213,45%,85%)]",
                   },
                   {
                     label: "BRTE Meetings",
                     path: "/brte",
+                    adminPath: "/brte/admin",
                     desc: "BRTE training & block sessions",
                     badgeClass: "bg-purple-50 text-purple-700 border-purple-200",
                   },
                 ].map((portal) => (
                   <div
                     key={portal.path}
-                    className="flex items-center justify-between gap-3 rounded-lg border border-gray-200 bg-white p-3"
+                    className="flex flex-col justify-between gap-2.5 rounded-lg border border-gray-200 bg-white p-3"
                   >
-                    <div className="min-w-0 space-y-0.5">
-                      <div className="flex items-center gap-2">
-                        <Badge variant="outline" className={`text-[10px] font-bold ${portal.badgeClass}`}>
-                          {portal.label}
-                        </Badge>
-                        <code className="text-xs font-mono font-bold text-gray-800">{portal.path}</code>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="min-w-0 space-y-0.5">
+                        <div className="flex items-center gap-2">
+                          <Badge variant="outline" className={`text-[10px] font-bold ${portal.badgeClass}`}>
+                            {portal.label}
+                          </Badge>
+                          <code className="text-xs font-mono font-bold text-gray-800">{portal.path}</code>
+                        </div>
+                        <p className="text-[11px] text-gray-500 truncate">{portal.desc}</p>
                       </div>
-                      <p className="text-[11px] text-gray-500 truncate">{portal.desc}</p>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="h-8 px-2.5 text-xs font-semibold shrink-0 gap-1.5"
+                        onClick={() => {
+                          const fullUrl = `${window.location.origin}${portal.path}`;
+                          navigator.clipboard.writeText(fullUrl);
+                          toast.success(`Copied ${portal.label} URL: ${fullUrl}`);
+                        }}
+                      >
+                        <Copy className="w-3.5 h-3.5" />
+                        Copy
+                      </Button>
                     </div>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      className="h-8 px-2.5 text-xs font-semibold shrink-0 gap-1.5"
-                      onClick={() => {
-                        const fullUrl = `${window.location.origin}${portal.path}`;
-                        navigator.clipboard.writeText(fullUrl);
-                        toast.success(`Copied ${portal.label} URL: ${fullUrl}`);
-                      }}
-                    >
-                      <Copy className="w-3.5 h-3.5" />
-                      Copy
-                    </Button>
+                    <div className="pt-2 border-t border-gray-100 flex items-center justify-between gap-2">
+                      <span className="text-[11px] text-gray-500 font-medium">
+                        Admin: <code className="font-mono font-semibold text-gray-700">{portal.adminPath}</code>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const fullUrl = `${window.location.origin}${portal.adminPath}`;
+                          navigator.clipboard.writeText(fullUrl);
+                          toast.success(`Copied ${portal.label} Admin URL: ${fullUrl}`);
+                        }}
+                        className="text-[11px] font-semibold text-[hsl(213,56%,24%)] hover:underline flex items-center gap-1"
+                      >
+                        <Copy className="w-3 h-3" /> Copy Admin
+                      </button>
+                    </div>
                   </div>
                 ))}
               </CardContent>
